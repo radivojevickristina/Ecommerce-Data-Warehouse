@@ -1,0 +1,49 @@
+<-- Iznos prodatih artikala za svaku kategoriju artikla, za svaku godinu; -->
+
+SELECT 
+    {[Measures].[Ukupan Iznos]} ON COLUMNS,
+    NON EMPTY { ([Kategorija].[Naziv].Members * [Vreme].[Godina].Members) } ON ROWS
+FROM [ProdatiArtikli]
+
+
+
+
+<-- Broj prodatih artikala za svako mesto prodavca; -->
+
+WITH 
+  MEMBER [Measures].[Broj artikala sa nulom] AS 
+    CoalesceEmpty([Measures].[Broj prodatih artikala], 0)
+SELECT 
+    {[Measures].[Broj artikala sa nulom]} ON COLUMNS,
+    { [MestoProdavca].[Grad].Members } ON ROWS
+FROM [ProdatiArtikli]
+
+
+
+
+
+<-- Broj ostavljenih recenzija za svaki mesec;  -->
+
+SELECT 
+    {[Measures].[Broj recenzija]} ON COLUMNS,
+    NON EMPTY { [Vreme].[Mesec].Members } ON ROWS
+FROM [Recenzije]
+
+
+
+
+<-- Prosečnu ocenu za svaku kategoriju, za svako mesto prodavca;  -->
+
+SELECT 
+    {[Measures].[Prosecna ocena]} ON COLUMNS,
+    NON EMPTY { ([Kategorija].[Naziv].Members * [MestoProdavca].[Grad Prodavca].Members) } ON ROWS
+FROM [Recenzije]
+
+
+
+<-- Maksimalnu i minimalnu ocenu za svakog prodavca.  -->
+
+SELECT 
+    {[Measures].[Maksimalna Ocena], [Measures].[Minimalna Ocena]} ON COLUMNS,
+    NON EMPTY { [Prodavac].[Ime Prodavca].Members } ON ROWS
+FROM [Recenzije]
